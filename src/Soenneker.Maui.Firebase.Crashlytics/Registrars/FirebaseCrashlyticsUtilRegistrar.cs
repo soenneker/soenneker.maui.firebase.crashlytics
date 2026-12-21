@@ -22,19 +22,23 @@ public static class CrashlyticsExtensions
     public static FirebaseMauiBuilder AddCrashlytics(this FirebaseMauiBuilder builder, bool collectionEnabled = true)
     {
 #pragma warning disable CA1416 // The referenced Firebase package has malformed platform metadata; this project is platform-targeted.
-        return builder.AddService((firebaseInstance, config) =>
-#pragma warning restore CA1416
-        {
+        return builder.AddService(collectionEnabled
+            ? static (_, _) => SetCollectionEnabled(true)
+            : static (_, _) => SetCollectionEnabled(false));
+    }
+
+    private static void SetCollectionEnabled(bool collectionEnabled)
+    {
 #if ANDROID
 #pragma warning disable CA1422 // The current binding only accepts Java.Lang.Boolean.
-            using var enabled = new Java.Lang.Boolean(collectionEnabled);
-            FirebaseCrashlytics.Instance.SetCrashlyticsCollectionEnabled(enabled);
+        using var enabled = new Java.Lang.Boolean(collectionEnabled);
+        FirebaseCrashlytics.Instance.SetCrashlyticsCollectionEnabled(enabled);
 #pragma warning restore CA1422
 #endif
 
 #if IOS
-            global::Firebase.Crashlytics.Crashlytics.SharedInstance.SetCrashlyticsCollectionEnabled(collectionEnabled);
+        global::Firebase.Crashlytics.Crashlytics.SharedInstance.SetCrashlyticsCollectionEnabled(collectionEnabled);
 #endif
-        });
     }
+#pragma warning restore CA1416
 }
